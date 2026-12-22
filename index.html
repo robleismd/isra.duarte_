@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodrigo Duarte | Modelo</title>
+<link id="f" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@300;400;600&display=swap">
+<style id="css">
+/* Lookbook: nombre centrado, medidas, fotos de borde a borde */
+:root{--bg:#fff;--fg:#0d0d0d;--mut:#666;--line:#ddd;--card:#f6f6f6;--d:'Marcellus',Georgia,serif;--f:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:300 16px/1.6 var(--f)}
+#app{padding-bottom:110px}
+.pad{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.wide{max-width:1100px;margin:auto}
+h1,h2,h3{margin:0;font-family:var(--d);font-weight:400;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
+header{text-align:center;padding-block:44px 24px}
+h1{font-size:clamp(2.6rem,11.5vw,6.5rem);text-transform:uppercase}
+h2{font-size:1.7rem;text-transform:uppercase;letter-spacing:.14em;text-align:center;margin:64px 0 20px}
+h3{font-size:1.4rem}
+.sub{letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;margin:18px 0}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:0;font-size:.95rem}
+.stats b{font-weight:600}
+.cover{display:block;width:100%;max-height:88vh;object-fit:cover;object-position:50% 25%}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
+.job{margin-bottom:56px}
+.jobhead{text-align:center;padding-block:0 16px}
+.jobhead p{margin:4px 0 0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.grid button{all:unset;cursor:zoom-in;display:block;min-width:0}
+.grid button:focus-visible{outline:3px solid var(--fg);outline-offset:-3px}
+.grid img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.grid .full{grid-column:1/-1}
+.grid .full img{aspect-ratio:3/2;object-position:50% 25%}
+.contact{text-align:center}
+a{color:inherit;text-underline-offset:4px}
+.btn{font:600 .9rem var(--f);border:1px solid var(--fg);background:var(--fg);color:var(--bg);padding:11px 18px;cursor:pointer}
+.btn.alt{background:var(--bg);color:var(--fg)}
+.btn:disabled{opacity:.4}
+label{display:block;font-weight:600;margin-bottom:12px}
+input[type=text],textarea{display:block;width:100%;margin-top:4px;font:400 16px var(--f);padding:10px;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.box{background:var(--card);padding:14px;margin-bottom:16px}
+.thumbs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));margin:10px 0}
+.thumb img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.thumb button{width:100%;font:600 .8rem var(--f);padding:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:100%;max-height:100%;background:#000}
+dialog[open]{display:flex;flex-direction:column}
+dialog img{flex:1;min-height:0;width:100%;object-fit:contain}
+dialog .row{justify-content:center;padding:12px;margin:0}
+</style>
+<style>body{margin:0}#app{padding-bottom:40px}</style></head>
+<body><div id="app"></div><script src="datos.js"></script><script>
+const app=document.getElementById('app'),S=DATOS;
+const STATS=[['estatura','Estatura'],['pecho','Pecho'],['cintura','Cintura'],['cadera','Cadera'],['calzado','Calzado'],['ojos','Ojos'],['cabello','Cabello']];
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.filter(k=>k));return e};
+const btn=(t,fn,cls='btn')=>h('button',{type:'button',className:cls,textContent:t,onclick:fn});
+const img=(src,alt,cls='')=>h('img',{src,alt,className:cls,loading:'lazy'});
+const big=(list,i)=>{
+  const pic=img(list[i],'Foto ampliada');
+  const go=n=>{i=(i+n+list.length)%list.length;pic.src=list[i]};
+  const d=h('dialog',{},pic,h('div',{className:'row'},btn('‹ Anterior',()=>go(-1),'btn alt'),btn('Cerrar',()=>d.close(),'btn alt'),btn('Siguiente ›',()=>go(1),'btn alt')));
+  let x=0;pic.ontouchstart=e=>x=e.touches[0].clientX;
+  pic.ontouchend=e=>{const m=e.changedTouches[0].clientX-x;if(Math.abs(m)>40)go(m<0?1:-1)};
+  d.onkeydown=e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)};
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+};
+function view(){
+  const name=S.name||'Tu nombre';
+  const st=STATS.filter(([k])=>S.stats[k]);
+  app.append(h('header',{className:'pad'},h('h1',{textContent:name}),
+    h('p',{className:'sub',textContent:'| '+[S.role,S.city].filter(Boolean).join(' · ')+' |'}),
+    st.length?h('p',{className:'stats'},...st.map(([k,l])=>h('span',{},l+': ',h('b',{textContent:S.stats[k]})))):null));
+  if(S.cover)app.append(h('div',{className:'wide'},img(S.cover,'Foto de portada de '+name,'cover')));
+  if(S.bio)app.append(h('p',{className:'pad text',textContent:S.bio,style:'margin-top:40px'}));
+  app.append(h('h2',{textContent:'Trabajos'}));
+  if(!S.jobs.length)app.append(h('p',{className:'pad text',textContent:'Pronto habrá trabajos aquí.'}));
+  S.jobs.forEach(j=>app.append(h('section',{className:'job wide'},
+    h('div',{className:'jobhead pad'},j.title?h('h3',{textContent:j.title}):null,j.info?h('p',{textContent:j.info}):null),
+    h('div',{className:'grid'},...j.photos.map((p,n)=>h('button',{type:'button',className:n%3===0||(n%3===1&&n===j.photos.length-1)?'full':'',ariaLabel:'Ampliar foto',onclick:()=>big(j.photos,n)},img(p,j.title||'Trabajo')))))));
+  if(S.ig||S.email||S.phone){
+    const c=h('div',{className:'pad contact'},h('h2',{textContent:'Contacto'}));
+    const u=S.ig.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/.*$/,'');
+    if(u)c.append(h('p',{},'Instagram: ',h('a',{href:'https://instagram.com/'+encodeURIComponent(u),target:'_blank',rel:'noopener',textContent:'@'+u})));
+    if(S.email)c.append(h('p',{textContent:'Correo: '+S.email}));
+    if(S.phone)c.append(h('p',{textContent:'WhatsApp: '+S.phone}));
+    app.append(c);
+  }
+}
+view();
+</script></body></html>
